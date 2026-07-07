@@ -28,8 +28,20 @@ rule token = parse
   | '+'             { PLUS }
   | '-'             { MINUS }
   | '*'             { TIMES }
-  | var             { VAR (Lexing.lexeme lexbuf) }
   | eof             { EOF }
+
+  | "/"             { DIV }
+
+  | "try"           { TRY }
+  | "|"             { LINE }
+  | "with"          { WITH }
+  | "DivisionByZero" { DIVISIONBYZERO }
+  | "GenericException" { GENERICEXCEPTION }
+
+
+  | "raise"         { RAISE }
+
+  | var             { VAR (Lexing.lexeme lexbuf) }
 
 {
 }

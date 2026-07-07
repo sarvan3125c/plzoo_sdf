@@ -10,7 +10,7 @@ open Syntax
 (** [is_value e] returns true, if program [e] is a value. *)
 let is_value = function
   | Int _ | Bool _ | Fun _ -> true
-  | Var _ | Times _ | Plus _ | Minus _
+  | Var _ | Times _ | Plus _ | Minus _  | Div _
   | Equal _ | Less _ | If _ | Apply _ -> false
 
 (** An exception indicating a value. *)
@@ -27,6 +27,9 @@ let rec eval1 = function
   | Times (Int k1, Int k2) -> Int (k1 * k2)
   | Times (Int k1, e2)     -> Times (Int k1, eval1 e2)
   | Times (e1, e2)         -> Times (eval1 e1, e2)
+  | Div (Int k1, Int k2) -> Int (k1 / k2)
+  | Div (Int k1, e2)     -> Times (Int k1, eval1 e2)
+  | Div (e1, e2)         -> Times (eval1 e1, e2)
   | Plus (Int k1, Int k2)  -> Int (k1 + k2)
   | Plus (Int k1, e2)      -> Plus (Int k1, eval1 e2)
   | Plus (e1, e2)          -> Plus (eval1 e1, e2)

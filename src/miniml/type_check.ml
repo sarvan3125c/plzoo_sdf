@@ -28,6 +28,7 @@ and type_of ctx {Zoo.data=e; loc} =
     | Times (e1, e2) -> check ctx TInt e1 ; check ctx TInt e2 ; TInt
     | Plus (e1, e2) -> check ctx TInt e1 ; check ctx TInt e2 ; TInt
     | Minus (e1, e2) -> check ctx TInt e1 ; check ctx TInt e2 ; TInt
+    | Div (e1, e2) -> check ctx TInt e1 ; check ctx TInt e2 ; TInt
     | Equal (e1, e2) -> check ctx TInt e1 ; check ctx TInt e2 ; TBool
     | Less (e1, e2) -> check ctx TInt e1 ; check ctx TInt e2 ; TBool
     | If (e1, e2, e3) ->
@@ -39,8 +40,15 @@ and type_of ctx {Zoo.data=e; loc} =
       TArrow (ty1, ty2)
     | Apply (e1, e2) ->
       begin match type_of ctx e1 with
-	  TArrow (ty1, ty2) -> check ctx ty1 e2 ; ty2
-	| ty ->
-	  typing_error ~loc
-            "this expression is used as a function but its type is %t" (Print.ty ty)
+	    |TArrow (ty1, ty2) -> check ctx ty1 e2 ; ty2
+	    | ty ->
+      typing_error ~loc
+              "this expression is used as a function but its type is %t" (Print.ty ty)
       end
+        (* Add these to the end of type_of in typing.ml *)
+    | TryWith (e, handlers) ->
+      let ty = type_of ctx e in
+      (* Check that every handler returns the exact same type as the try block *)
+      List.iter (fun (_, body) -> check ctx ty body) handlers;
+      ty
+    | Raise _ -> TInt

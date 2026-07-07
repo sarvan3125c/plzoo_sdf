@@ -3,6 +3,10 @@
 (* Variable names *)
 type name = string
 
+type exception_name = 
+  | DivisionByZero
+  | GenericException
+
 (* Types *)
 type ty =
   | TInt              (* Integers *)
@@ -18,11 +22,15 @@ and expr' =
   | Times of expr * expr 		(* Product [e1 * e2] *)
   | Plus of expr * expr  		(* Sum [e1 + e2] *)
   | Minus of expr * expr 		(* Difference [e1 - e2] *)
+  | Div of expr * expr
   | Equal of expr * expr 		(* Integer comparison [e1 = e2] *)
   | Less of expr * expr  		(* Integer comparison [e1 < e2] *)
   | If of expr * expr * expr 		(* Conditional [if e1 then e2 else e3] *)
   | Fun of name * name * ty * ty * expr (* Function [fun f(x:s):t is e] *)
   | Apply of expr * expr 		(* Application [e1 e2] *)
+  | TryWith of expr * (exception_name * expr) list
+  | Raise of exception_name
+
 
 (* Toplevel commands *)
 type command =
